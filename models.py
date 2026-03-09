@@ -20,6 +20,9 @@ class Customer:
     def isRealUser(self) -> bool:
         return len(self.purchaseHistory) > 0
 
+    def getTotalSpent(self) -> float:
+        return sum(transaction.getTotalCost() for transaction in self.purchaseHistory)
+
 
 class Item:
     def __init__(self, name: str, price: float, category: str, popularityRating: int):
@@ -49,6 +52,24 @@ class Collection:
     def getAllItems(self) -> List[Item]:
         return self.items
 
+    def filterByPriceRange(self, minPrice: float, maxPrice: float) -> List[Item]:
+        return [item for item in self.items if minPrice <= item.price <= maxPrice]
+
+    def filterByPopularity(self, minRating: int) -> List[Item]:
+        return [item for item in self.items if item.popularityRating >= minRating]
+
+    def sortByPrice(self, ascending: bool = True) -> List[Item]:
+        return sorted(self.items, key=lambda item: item.price, reverse=not ascending)
+
+    def sortByPopularity(self, ascending: bool = True) -> List[Item]:
+        return sorted(self.items, key=lambda item: item.popularityRating, reverse=not ascending)
+
+    def sortByName(self, ascending: bool = True) -> List[Item]:
+        return sorted(self.items, key=lambda item: item.name, reverse=not ascending)
+
+    def getTotalValue(self) -> float:
+        return sum(item.price for item in self.items)
+
 
 class Transaction:
     def __init__(self):
@@ -63,3 +84,41 @@ class Transaction:
 
     def getTotalCost(self) -> float:
         return sum(item.price for item in self.selectedItems)
+
+
+if __name__ == "__main__":
+    # Create sample items
+    burger = Item("Spicy Burger", 8.99, "Main", 9)
+    soda = Item("Large Soda", 2.50, "Drinks", 7)
+    dessert = Item("Ice Cream", 4.00, "Desserts", 8)
+
+    # Create collection and add items
+    menu = Collection()
+    menu.addItem(burger)
+    menu.addItem(soda)
+    menu.addItem(dessert)
+
+    # Sort menu by price (ascending)
+    sorted_menu = menu.sortByPrice()
+    print("Menu sorted by price:")
+    for item in sorted_menu:
+        print(f"- {item.name}: ${item.price}")
+
+    # Filter by category "Drinks"
+    drinks = menu.filterByCategory("Drinks")
+    print("\nDrinks:")
+    for item in drinks:
+        print(f"- {item.name}")
+
+    # Create transaction and add items
+    order = Transaction()
+    order.addItem(burger)
+    order.addItem(soda)
+    total = order.getTotalCost()
+    print(f"\nOrder total: ${total}")
+
+    # Create customer and add purchase
+    customer = Customer("Alice")
+    customer.addPurchase(order)
+    spent = customer.getTotalSpent()
+    print(f"Customer {customer.name} total spent: ${spent}")
